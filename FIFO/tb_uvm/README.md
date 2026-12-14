@@ -57,6 +57,6 @@ UVM_FATAL :    0
 $finish called at time : 165 ns
 `````
 ### FIFO Waveform 
-https://gyazo.com/7ce05968ba0401abddcbe3f1858239d0
+![FIFO Waveform UVM](../docs/Waveform_fifo_uvm.png)
 
 

@@ -46,6 +46,7 @@ Situaciones consideradas:
 	========================================
 `````
 ### FIFO Waveform 
-https://gyazo.com/5d03746126413a30c5e0a74e51a6c45e
+![FIFO Waveform SystemVerilog](../docs/Waveform_fifo_sv.png)
+
 	
 

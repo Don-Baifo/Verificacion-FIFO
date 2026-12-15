@@ -24,8 +24,7 @@ endinterface
 //2. FIFO SEQUENCER UVM RAND DATA
 class fifo_item extends uvm_sequence_item;
 
-    // 1. DECLARA AQUÍ TUS VARIABLES ALEATORIAS (wr_en, rd_en, din de 8 bits)
-    // Y TUS VARIABLES DE CAPTURA SIN RAND (dout de 8 bits, full, empty)
+    // 1.VARIABLES ALEATORIAS Y TUS VARIABLES DE CAPTURA 
 	rand bit		    wr_en;
 	rand bit 		    rd_en;
 	rand bit 	[7:0]	din;    
@@ -37,22 +36,21 @@ class fifo_item extends uvm_sequence_item;
 
 
     // Macro obligatoria de UVM para registrar la clase en la fábrica
-    `uvm_object_utils_begin(fifo_item)
+   		`uvm_object_utils_begin(fifo_item)
         `uvm_field_int(wr_en, UVM_ALL_ON)
         `uvm_field_int(rd_en, UVM_ALL_ON)
         `uvm_field_int(din,   UVM_ALL_ON)
         `uvm_field_int(dout,  UVM_ALL_ON)
         `uvm_field_int(full,  UVM_ALL_ON)
         `uvm_field_int(empty, UVM_ALL_ON)
-    `uvm_object_utils_end
+    	`uvm_object_utils_end
 
     // Constructor estándar de un objeto UVM
     function new(string name = "fifo_item");
         super.new(name);
     endfunction
 
-    // 2. ESCRIBE AQUÍ TU CONSTRAINT (wr_en != rd_en)
-    
+    // 2.CONSTRAINT     
 	constraint solo_una_operacion {
 		wr_en != rd_en;
 	}
@@ -71,7 +69,7 @@ class fifo_seq_llenar_vaciar extends uvm_sequence #(fifo_item);
     task body();
         // 1. Ráfaga de 6 escrituras seguidas usando `uvm_do_with(req, { wr_en == 1; })
         repeat (6) begin
-            // ESCRIBE AQUÍ LA MACRO `uvm_do_with PARA ESCRIBIR
+            // MACRO `uvm_do_with PARA ESCRIBIR
             
 		`uvm_do_with (req, {wr_en == 1;})
 	
@@ -79,7 +77,7 @@ class fifo_seq_llenar_vaciar extends uvm_sequence #(fifo_item);
 
         // 2. Ráfaga de 6 lecturas seguidas usando `uvm_do_with(req, { rd_en == 1; })
         repeat (6) begin
-            // ESCRIBE AQUÍ LA MACRO `uvm_do_with PARA LEER
+            // MACRO `uvm_do_with PARA LEER
             
 		`uvm_do_with (req, {rd_en == 1; }) 
 
@@ -113,8 +111,7 @@ class fifo_driver extends uvm_driver #(fifo_item);
 
             @(vif.drv_cb); // 2. Espera al flanco seguro de reloj
             
-            // ESCRIBE AQUÍ LAS 3 ASIGNACIONES NO BLOQUEANTES (<=) DESDE 'req' HACIA 'vif.drv_cb'
-            // (wr_en, rd_en y din)
+            // ASIGNACIONES NO BLOQUEANTES 
         	vif.drv_cb.wr_en	<=	req.wr_en;
 		    vif.drv_cb.rd_en	<=	req.rd_en;
 		    vif.drv_cb.din		<=	req.din;
@@ -151,8 +148,7 @@ class fifo_monitor extends uvm_monitor;
             #2ns; // Esperamos a que el Driver ponga sus señales (#1ns) y el bus esté estable
             tr = fifo_item::type_id::create("tr");
 
-            // ESCRIBE AQUÍ LAS 6 ASIGNACIONES BLOQUEANTES (=) DESDE 'vif' HACIA 'tr'
-            // (wr_en, rd_en, din, dout, full, empty)
+            // ASIGNACIONES BLOQUEANTES 
             	tr.wr_en 	=	vif.wr_en;
 		tr.rd_en	=	vif.rd_en;
 		tr.din		=	vif.din;
@@ -185,15 +181,14 @@ class fifo_scoreboard extends uvm_scoreboard;
     function void write(fifo_item tr);
         bit [7:0] esperado;
 
-        // 1. ESCRIBE AQUÍ LA LÓGICA DE ESCRITURA (si tr.wr_en && !tr.full -> push_back en cola)
+        // 1. LÓGICA DE ESCRITURA 
         	if (tr.wr_en && !tr.full) begin
 			cola.push_back(tr.din);
 			`uvm_info("SCB", $sformatf("WRITE: Dato %0d guardado (Elementos en cola: %0d)", tr.din, cola.size()), UVM_LOW);
 		end
 
-        // 2. ESCRIBE AQUÍ LA LÓGICA DE LECTURA (si tr.rd_en && !tr.empty -> pop_front y comparar con tr.dout)
-        // Usa `uvm_error("SCB", "Fallo de lectura") si no coinciden
-        	if(tr.rd_en && !tr.empty) begin
+        // 2. LÓGICA DE LECTURA 
+           	if(tr.rd_en && !tr.empty) begin
 			esperado = cola.pop_front();
 			if (tr.dout != esperado) begin
 				`uvm_error("SCB", $sformatf("FALLO: Esperado=%0d, Leído=%0d", esperado, tr.dout));
@@ -220,9 +215,9 @@ class fifo_coverage extends uvm_subscriber #(fifo_item);
         cp_full  : coverpoint tr.full;
         cp_empty : coverpoint tr.empty;
 
-        // 1. ESCRIBE AQUÍ UN CROSS ENTRE cp_wr Y cp_full
+        // 1. CROSS ENTRE cp_wr Y cp_full
         Cruce_cp_wr_y_cp_full: cross cp_wr, cp_full;
-        // 2. ESCRIBE AQUÍ UN CROSS ENTRE cp_rd Y cp_empty
+        // 2. CROSS ENTRE cp_rd Y cp_empty
         Cruce_cp_rd_y_cp_empty: cross cp_rd, cp_empty;
     endgroup
 
@@ -245,9 +240,8 @@ endclass
 class fifo_env extends uvm_env;
     `uvm_component_utils(fifo_env)
 
-    // 1. DECLARA AQUÍ LOS 5 COMPONENTES DEL ENTORNO:
-    // (fifo_driver drv, uvm_sequencer #(fifo_item) sqr, fifo_monitor mon, fifo_scoreboard scb, fifo_coverage cov)
-    	fifo_driver 	drv;
+    // 1. COMPONENTES DEL ENTORNO:
+    fifo_driver 	drv;
 	uvm_sequencer#(fifo_item)	sqr;
 	fifo_monitor	mon;
 	fifo_scoreboard	scb;
@@ -257,22 +251,22 @@ class fifo_env extends uvm_env;
         super.new(name, parent);
     endfunction
 
-    // 2. FASE DE CONSTRUCCIÓN: Crea cada uno de los 5 componentes con ::type_id::create("nombre", this)
+    // 2. FASE DE CONSTRUCCIÓN: 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
         drv	= fifo_driver::type_id::create("Driver", this);
-	sqr	= uvm_sequencer#(fifo_item)::type_id::create("Sequencer", this);
-	mon	= fifo_monitor::type_id::create("Monitor", this);
-	scb	= fifo_scoreboard::type_id::create("scb", this);
-	cov	= fifo_coverage::type_id::create("Coverage", this);  
+	    sqr	= uvm_sequencer#(fifo_item)::type_id::create("Sequencer", this);
+		mon	= fifo_monitor::type_id::create("Monitor", this);
+		scb	= fifo_scoreboard::type_id::create("scb", this);
+		cov	= fifo_coverage::type_id::create("Coverage", this);  
     endfunction
 
-    // 3. FASE DE CONEXIÓN: Conecta los 3 puertos TLM (Driver<->Sequencer, Monitor->Scoreboard, Monitor->Coverage)
+    // 3. FASE DE CONEXIÓN: 
     function void connect_phase(uvm_phase phase);
         super.connect_phase(phase);
         drv.seq_item_port.connect(sqr.seq_item_export);
-	mon.ap.connect(scb.item_collected_export);
-	mon.ap.connect(cov.analysis_export);
+		mon.ap.connect(scb.item_collected_export);
+		mon.ap.connect(cov.analysis_export);
 
     endfunction
 
@@ -288,21 +282,21 @@ class fifo_test extends uvm_test;
         super.new(name, parent);
     endfunction
 
-    // 1. FASE DE CONSTRUCCIÓN: Crea 'env' usando la fábrica
+    // 1. FASE DE CONSTRUCCIÓN: 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
         env	= fifo_env::type_id::create("env",this);
     endfunction
 
-    // 2. FASE DE EJECUCIÓN: Levanta objeción, crea 'seq', arráncala en 'env.sqr' y baja objeción
+    // 2. FASE DE EJECUCIÓN: 
     task run_phase(uvm_phase phase);
         fifo_seq_llenar_vaciar seq;
         phase.raise_objection(this);
 	
         #25;
-        // ESCRIBE AQUÍ LAS 2 LÍNEAS PARA CREAR 'seq' Y ARRANCARLA EN 'env.sqr'
+        // CREAR 'seq' Y ARRANCARLA EN 'env.sqr'
         seq	= fifo_seq_llenar_vaciar::type_id::create("seq");
-	seq.start(env.sqr);
+		seq.start(env.sqr);
 
         #20;
         phase.drop_objection(this);
